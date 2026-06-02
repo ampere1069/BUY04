@@ -1,0 +1,897 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>錦地瓜酥 — 本波團購商業分析報告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0f1117; --ink2:#1e2330; --slate:#4a5568; --muted:#8896a8;
+  --rule:#d8dde6; --bg:#f8f9fb; --surface:#ffffff;
+  --accent:#1a3a6e; --accent2:#c5402a; --accent3:#1a6a48; --gold:#b08020;
+  --mono:'IBM Plex Mono',monospace;
+  --serif:'Source Serif 4',Georgia,serif;
+  --display:'DM Serif Display',Georgia,serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;cursor:none}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.15;color:var(--ink)}
+code,pre,.mono{font-family:var(--mono)}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;mix-blend-mode:multiply}
+.c-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);position:absolute;transform:translate(-50%,-50%)}
+.c-ring{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(26,58,110,.5);position:absolute;transform:translate(-50%,-50%)}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;z-index:9000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.ld-bar-wrap{width:280px;height:1px;background:rgba(255,255,255,.15);position:relative}
+.ld-bar-fill{height:100%;width:0%;background:white;position:absolute;top:0;left:0}
+.ld-word{font-family:var(--display);font-size:clamp(2rem,4vw,3.2rem);color:white;opacity:0;transform:translateY(20px);letter-spacing:-.01em}
+.ld-sub{font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;color:rgba(255,255,255,.35);text-transform:uppercase;opacity:0}
+
+/* ── LAYOUT ── */
+.container{max-width:1240px;margin:0 auto;padding:0 4vw}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2rem}
+
+/* ── HERO / COVER ── */
+#cover{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center}
+.cover-video-wrap{position:absolute;inset:0;z-index:0}
+.cover-video-wrap video{width:100%;height:100%;object-fit:cover;filter:saturate(.65) brightness(.78)}
+.cover-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(160deg,rgba(15,17,23,.48) 0%,rgba(15,17,23,.28) 50%,rgba(15,17,23,.42) 100%)
+}
+/* Fine grid lines on hero */
+.cover-grid{
+  position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.07;
+  background-image:linear-gradient(rgba(255,255,255,.8) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.8) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.cover-content{position:relative;z-index:3;padding:0 6vw;width:100%}
+.cover-eyebrow{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(255,255,255,.45);
+  margin-bottom:2.5rem;display:flex;align-items:center;gap:1.5rem;
+  opacity:0;transform:translateX(-20px);
+}
+.cover-eyebrow::after{content:'';width:40px;height:1px;background:rgba(255,255,255,.25)}
+.cover-title{
+  font-size:clamp(3rem,7vw,7rem);line-height:.95;
+  letter-spacing:-.02em;color:white;
+  margin-bottom:1.5rem;overflow:hidden;
+}
+.cover-title .line{overflow:hidden;display:block}
+.cover-title .word{display:inline-block;transform:translateY(115%)}
+.cover-title em{font-style:italic;color:rgba(255,255,255,.55)}
+.cover-sub{
+  font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;
+  color:rgba(255,255,255,.4);text-transform:uppercase;
+  opacity:0;transform:translateY(12px);margin-bottom:3rem;
+}
+/* Hero KPI strip */
+.hero-kpi-strip{
+  display:flex;gap:0;opacity:0;transform:translateY(16px);
+}
+.hk-item{
+  padding:1.2rem 2rem;border-left:1px solid rgba(255,255,255,.12);
+}
+.hk-item:first-child{border-left:none;padding-left:0}
+.hk-val{font-family:var(--display);font-size:2.2rem;color:white;line-height:1}
+.hk-lbl{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;color:rgba(255,255,255,.35);text-transform:uppercase;margin-top:.25rem}
+/* Scroll indicator */
+.cover-scroll{
+  position:absolute;bottom:2.5rem;left:6vw;z-index:3;
+  display:flex;align-items:center;gap:1rem;opacity:0;
+}
+.scroll-track{width:1px;height:60px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+.scroll-fill{position:absolute;top:0;width:100%;background:white;height:30px;animation:scrollDown 1.8s ease-in-out infinite}
+@keyframes scrollDown{0%{top:-30px}100%{top:60px}}
+.scroll-label{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;color:rgba(255,255,255,.3);writing-mode:vertical-rl;transform:rotate(180deg);text-transform:uppercase}
+
+/* ── STICKY NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(248,249,251,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--rule);padding:.75rem 4vw;
+  transform:translateY(-100%);
+}
+.nav-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:.65rem;letter-spacing:.06em;text-decoration:none;color:var(--slate);text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-fig{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+
+/* ── SECTION SHARED ── */
+.report-section{padding:6rem 4vw;overflow:hidden}
+.report-section:nth-child(even){background:var(--surface)}
+.section-num{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:.8rem;
+}
+.section-num::after{content:'';flex:0 0 32px;height:1px;background:var(--accent)}
+.section-h{font-size:clamp(1.5rem,3vw,2.4rem);margin-bottom:.5rem}
+.section-lead{font-size:1rem;color:var(--slate);max-width:680px;margin-bottom:2.5rem}
+/* GSAP initial state for all section content */
+.reveal{opacity:0;transform:translateY(32px)}
+.reveal-left{opacity:0;transform:translateX(-40px)}
+.reveal-right{opacity:0;transform:translateX(40px)}
+.reveal-scale{opacity:0;transform:scale(.95)}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2.5rem}
+.kpi{border:1px solid var(--rule);padding:1.5rem;background:var(--surface);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.k1::before{background:var(--accent)}.kpi.k2::before{background:var(--accent2)}
+.kpi.k3::before{background:var(--accent3)}.kpi.k4::before{background:var(--gold)}
+.kpi-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
+.kpi-val{font-family:var(--display);font-size:2.4rem;color:var(--ink);line-height:1;margin-bottom:.3rem}
+.kpi-sub{font-size:.78rem;color:var(--slate)}
+.kpi-delta{font-family:var(--mono);font-size:.68rem;display:inline-block;margin-top:.4rem;padding:.15rem .5rem;border-radius:2px}
+.delta-up{background:#e8f5ee;color:var(--accent3)}.delta-ref{background:#eef2f8;color:var(--accent)}
+
+/* ── CHART PANELS ── */
+.chart-panel{border:1px solid var(--rule);background:var(--surface);margin-bottom:1.5rem;overflow:hidden}
+.chart-header{padding:1rem 1.5rem;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;justify-content:space-between}
+.chart-title{font-family:var(--display);font-size:1rem;color:var(--ink)}
+.chart-fig{font-family:var(--mono);font-size:.62rem;color:var(--muted);letter-spacing:.06em}
+.chart-body{padding:1.5rem}
+.chart-h280{position:relative;height:280px}
+.chart-h320{position:relative;height:320px}
+.chart-h240{position:relative;height:240px}
+
+/* ── DATA TABLE ── */
+.data-table-wrap{overflow-x:auto;margin-bottom:2rem}
+.data-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.data-table thead tr{background:var(--ink);color:white}
+.data-table thead th{padding:.7rem 1rem;text-align:left;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.data-table tbody tr{border-bottom:1px solid var(--rule)}
+.data-table tbody tr:hover{background:#f0f3f8}
+.data-table td{padding:.65rem 1rem;color:var(--slate)}
+.data-table td:first-child{color:var(--ink);font-weight:400}
+.data-table .rank{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.data-table .num{font-family:var(--mono);text-align:right}
+.inline-bar-wrap{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;min-width:100px}
+.inline-bar{height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width 1.4s cubic-bezier(.23,1,.32,1)}
+
+/* ── INSIGHT BLOCKS ── */
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2rem}
+.insight{border:1px solid var(--rule);padding:1.5rem}
+.insight-icon{font-size:1.6rem;margin-bottom:.8rem}
+.insight-head{font-family:var(--display);font-size:1rem;color:var(--ink);margin-bottom:.5rem}
+.insight-body{font-size:.82rem;line-height:1.75;color:var(--slate)}
+.insight-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;display:inline-block;padding:.2rem .6rem;margin-top:.8rem;border-radius:2px}
+.tag-risk{background:#fdecea;color:var(--accent2)}.tag-oppo{background:#e8f5ee;color:var(--accent3)}.tag-info{background:#eef2f8;color:var(--accent)}
+
+/* ── MEMBER TABLE ── */
+.member-table-wrap{overflow-x:auto}
+.member-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.member-table th{background:#f0f3f8;padding:.65rem 1rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--rule);text-align:center}
+.member-table th:first-child{text-align:left}
+.member-table td{padding:.6rem 1rem;border-bottom:1px solid var(--rule);text-align:center;color:var(--slate)}
+.member-table td:first-child{text-align:left;color:var(--ink);font-weight:400}
+.member-table tr:hover td{background:#f7f9fc}
+.member-table .top-buyer td{background:#f5f2e8 !important}
+.mtag{display:inline-block;font-family:var(--mono);font-size:.6rem;padding:.15rem .5rem;border-radius:2px}
+.mtag-1{background:var(--ink);color:white}.mtag-2{background:#eef2f8;color:var(--accent)}
+.share-bar{display:inline-block;width:60px;height:6px;background:var(--rule);border-radius:3px;vertical-align:middle;overflow:hidden}
+.share-fill{display:block;height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width 1.4s cubic-bezier(.23,1,.32,1)}
+
+/* ── RECOMMENDATIONS ── */
+.rec-list{list-style:none;margin-top:1.5rem}
+.rec-item{border:1px solid var(--rule);padding:1.5rem;margin-bottom:.8rem;display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;align-items:start}
+.rec-num{font-family:var(--display);font-size:1.8rem;color:var(--rule);line-height:1}
+.rec-title{font-family:var(--display);font-size:1rem;color:var(--ink);margin-bottom:.4rem}
+.rec-body{font-size:.82rem;line-height:1.8;color:var(--slate)}
+.rec-priority{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .6rem;border-radius:2px;display:inline-block;margin-top:.6rem}
+.pri-h{background:#fdecea;color:var(--accent2)}.pri-m{background:#fff8e6;color:var(--gold)}.pri-l{background:#eef2f8;color:var(--accent)}
+
+/* ── HORIZONTAL SCROLL SECTION ── */
+.h-scroll-outer{overflow:hidden;position:relative}
+.h-scroll-track{display:flex;gap:1.5rem;width:max-content;padding:2rem 4vw}
+.h-card{
+  width:280px;flex-shrink:0;
+  border:1px solid var(--rule);background:var(--surface);padding:1.8rem;
+  position:relative;overflow:hidden;
+}
+.h-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .4s}
+.h-card:hover::after{width:100%}
+.h-card-num{font-family:var(--display);font-size:3.5rem;color:var(--rule);line-height:1;margin-bottom:.5rem}
+.h-card-title{font-family:var(--display);font-size:1rem;color:var(--ink);margin-bottom:.5rem}
+.h-card-body{font-size:.78rem;color:var(--slate);line-height:1.7}
+
+/* ── REPORT FOOTER ── */
+.report-footer{background:var(--ink);color:rgba(255,255,255,.4);padding:2.5rem 4vw;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em}
+.report-footer-inner{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:9999;width:0%;transform-origin:left}
+
+/* ── FLOATING SECTION INDICATOR ── */
+.section-indicator{
+  position:fixed;right:2rem;top:50%;transform:translateY(-50%);
+  z-index:200;display:flex;flex-direction:column;gap:.6rem;opacity:0;
+}
+.si-dot{width:6px;height:6px;border-radius:50%;background:var(--rule);cursor:pointer;transition:all .3s}
+.si-dot.active{background:var(--accent);transform:scale(1.5)}
+
+@media(max-width:768px){
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .insight-grid,.grid-2,.grid-3{grid-template-columns:1fr}
+  .section-indicator{display:none}
+}
+
+/* ── APPENDIX TABLES ── */
+#s6{padding-left:1.5vw;padding-right:1.5vw;overflow:visible}
+.appendix-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem;align-items:end;margin-bottom:2rem}
+.appendix-container{max-width:none;padding:0}
+.appendix-stamp{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;text-align:right}
+.appendix-stack{display:grid;gap:1.4rem}
+.appendix-card{border:1px solid var(--rule);background:var(--surface);overflow:hidden}
+.appendix-card-head{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-start;padding:1.25rem 1.5rem;border-bottom:1px solid var(--rule);background:linear-gradient(135deg,#fff 0%,#f5f7fb 100%)}
+.appendix-sheet-code{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:.3rem}
+.appendix-card h3{font-size:1.15rem;margin-bottom:.15rem}
+.appendix-card p{font-size:.78rem;color:var(--slate)}
+.appendix-count{font-family:var(--display);font-size:2rem;line-height:1;color:var(--accent);white-space:nowrap}
+.appendix-count span{font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.appendix-table-wrap{overflow-x:auto;overflow-y:visible;max-height:none}
+.appendix-table{width:100%;border-collapse:collapse;font-size:.76rem;white-space:nowrap}
+.appendix-wide .appendix-table{min-width:1460px}
+.appendix-table thead{position:sticky;top:0;z-index:1}
+.appendix-table th{padding:.72rem .8rem;background:var(--ink);color:white;font-family:var(--mono);font-size:.58rem;letter-spacing:.05em;text-align:left;font-weight:500}
+.appendix-table td{padding:.58rem .8rem;border-bottom:1px solid var(--rule);color:var(--slate)}
+.appendix-table tr:hover td{background:#f3f6fa}
+.appendix-table .primary{color:var(--ink);font-weight:400}
+.appendix-table .num{text-align:right;font-family:var(--mono)}
+.appendix-table .appendix-total td{position:sticky;bottom:0;background:#eef2f8;color:var(--accent);font-weight:500;border-top:1px solid #c7d1df}
+
+@media(max-width:768px){
+  .nav-links{gap:.85rem}
+  .nav-links a{font-size:.56rem}
+  .nav-fig{display:none}
+  .appendix-intro{grid-template-columns:1fr}
+  .appendix-stamp{text-align:left}
+}
+
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="cursor"><div class="c-dot"></div><div class="c-ring"></div></div>
+
+<!-- SECTION INDICATOR -->
+<div class="section-indicator" id="si">
+  <div class="si-dot" data-target="cover"></div>
+  <div class="si-dot" data-target="s1"></div>
+  <div class="si-dot" data-target="s2"></div>
+  <div class="si-dot" data-target="s3"></div>
+  <div class="si-dot" data-target="s4"></div>
+  <div class="si-dot" data-target="s5"></div>
+  <div class="si-dot" data-target="s6"></div>
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-word" id="ld-word">錦地瓜酥</div>
+  <div class="ld-sub"  id="ld-sub">Business Analysis Report · 2025</div>
+  <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ld-fill"></div></div>
+</div>
+
+<!-- ── HERO COVER ── -->
+<section id="cover">
+  <div class="cover-video-wrap">
+    <video autoplay muted loop playsinline id="hero-video">
+      <source src="https://i.urusai.cc/Ogm7y.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="cover-overlay" id="cover-overlay"></div>
+  <div class="cover-grid" id="cover-grid"></div>
+
+  <div class="cover-content">
+    <div class="cover-eyebrow" id="cover-eyebrow">內部文件 · 機密等級 C1 · Rev 1.0</div>
+    <h1 class="cover-title">
+      <span class="line"><span class="word" id="cw1">本波團購</span></span>
+      <span class="line"><span class="word" id="cw2"><em>商業分析</em></span></span>
+      <span class="line"><span class="word" id="cw3" style="font-size:.48em;letter-spacing:.08em;color:rgba(255,255,255,.45);font-style:normal">Business Performance Report</span></span>
+    </h1>
+    <div class="cover-sub" id="cover-sub">錦地瓜酥 · Jǐn Sweet Potato Crisp · 2025</div>
+    <div class="hero-kpi-strip" id="hero-strip">
+      <div class="hk-item"><div class="hk-val" id="hv1">$0</div><div class="hk-lbl">Total Revenue</div></div>
+      <div class="hk-item"><div class="hk-val" id="hv2">0</div><div class="hk-lbl">Participants</div></div>
+      <div class="hk-item"><div class="hk-val" id="hv3">0</div><div class="hk-lbl">SKUs Ordered</div></div>
+      <div class="hk-item"><div class="hk-val" id="hv4">0</div><div class="hk-lbl">Total Units</div></div>
+    </div>
+  </div>
+
+  <div class="cover-scroll" id="cover-scroll">
+    <div class="scroll-track"><div class="scroll-fill"></div></div>
+    <span class="scroll-label">Scroll</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="nav-brand">錦地瓜酥 · 分析報告</div>
+    <ul class="nav-links">
+      <li><a href="#s1">01 摘要</a></li>
+      <li><a href="#s2">02 需求</a></li>
+      <li><a href="#s3">03 個人</a></li>
+      <li><a href="#s4">04 品類</a></li>
+      <li><a href="#s5">05 建議</a></li>
+      <li><a href="#s6">06 附件</a></li>
+    </ul>
+    <div class="nav-fig">8 Charts · 6 Sections</div>
+  </div>
+</nav>
+
+<!-- ── S1: EXECUTIVE SUMMARY ── -->
+<section class="report-section" id="s1">
+  <div class="container">
+    <div class="section-num reveal-left">Section 01 · Executive Summary</div>
+    <h2 class="section-h reveal">執行摘要</h2>
+    <p class="section-lead reveal">本波團購核心量化指標，提供決策者快速評估整體表現的數據基礎。</p>
+
+    <div class="kpi-row">
+      <div class="kpi k1 reveal"><div class="kpi-label">訂單總金額</div><div class="kpi-val" id="kv1">—</div><div class="kpi-sub">11 位同仁結算</div><div class="kpi-delta delta-ref">本波截止</div></div>
+      <div class="kpi k2 reveal"><div class="kpi-label">人均消費</div><div class="kpi-val" id="kv2">—</div><div class="kpi-sub">含稅前含運費</div><div class="kpi-delta delta-ref">中位數 $100</div></div>
+      <div class="kpi k3 reveal"><div class="kpi-label">品項滲透率</div><div class="kpi-val" id="kv3">—</div><div class="kpi-sub">42 款中有訂 15 款</div><div class="kpi-delta delta-up">↑ 成長空間大</div></div>
+      <div class="kpi k4 reveal"><div class="kpi-label">Top-3 需求佔比</div><div class="kpi-val" id="kv4">—</div><div class="kpi-sub">前三品項件數佔比</div><div class="kpi-delta delta-ref">集中傾向</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-panel reveal-left">
+        <div class="chart-header"><span class="chart-title">Fig.1 &nbsp;各品類訂單金額結構</span><span class="chart-fig">單位：新台幣元</span></div>
+        <div class="chart-body"><div class="chart-h280"><canvas id="overviewBar"></canvas></div></div>
+      </div>
+      <div class="chart-panel reveal-right">
+        <div class="chart-header"><span class="chart-title">Fig.2 &nbsp;訂單金額品類佔比</span><span class="chart-fig">金額加權</span></div>
+        <div class="chart-body"><div class="chart-h280"><canvas id="overviewDonut"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight reveal"><div class="insight-icon">📌</div><div class="insight-head">需求高度集中於前段</div><div class="insight-body">前 3 名品項合計佔總件數 35.7%，口碑效應驅動複購現象顯著。</div><span class="insight-tag tag-info">需求結構</span></div>
+      <div class="insight reveal"><div class="insight-icon">⚠️</div><div class="insight-head">個人消費差異懸殊</div><div class="insight-body">Ampere 單人消費 $1,000，佔全體 28.6%；7 位同仁均為 $100，標準差達 $259。</div><span class="insight-tag tag-risk">風險警示</span></div>
+      <div class="insight reveal"><div class="insight-icon">🔍</div><div class="insight-head">海鮮類潛在高值市場</div><div class="insight-body">海鮮品項平均客單 $400，遠高於零食類 $100，具備高邊際貢獻潛力。</div><span class="insight-tag tag-oppo">機會點</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HORIZONTAL SCROLL CARDS (between s1 & s2) ── -->
+<div class="h-scroll-outer" id="h-scroll-outer" style="background:var(--ink);padding:4rem 0">
+  <div style="padding:0 4vw;margin-bottom:1.5rem">
+    <p style="font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;color:rgba(255,255,255,.35);text-transform:uppercase">Key Takeaways · 重點發現</p>
+  </div>
+  <div class="h-scroll-track" id="h-scroll-track">
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">01</div><div class="h-card-title" style="color:white">80/20法則成立</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">前3人貢獻總額62.9%，核心客群維繫為下波首要任務。</div></div>
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">02</div><div class="h-card-title" style="color:white">椒鹽系列稱霸</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">椒鹽口味訂購10件，佔總件數35.7%，遠超其他口味。</div></div>
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">03</div><div class="h-card-title" style="color:white">海鮮高單價低滲透</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">滲透率27%但客單$400，試吃策略可撬動此塊潛力。</div></div>
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">04</div><div class="h-card-title" style="color:white">片條需求勢均力敵</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">片類$1,200 vs 條類$1,100，形態偏好差異極小。</div></div>
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">05</div><div class="h-card-title" style="color:white">品項結構過於龐大</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">42款中27款零訂購，建議精簡至20-25款核心SKU。</div></div>
+    <div class="h-card" style="background:#1a1e2b;border-color:rgba(255,255,255,.1)"><div class="h-card-num" style="color:rgba(255,255,255,.08)">06</div><div class="h-card-title" style="color:white">單品訂購者佔多數</div><div class="h-card-body" style="color:rgba(255,255,255,.45)">7/11人僅訂1-2件，套組優惠可有效提升客單深度。</div></div>
+  </div>
+</div>
+
+<!-- ── S2: DEMAND ANALYSIS ── -->
+<section class="report-section" id="s2">
+  <div class="container">
+    <div class="section-num reveal-left">Section 02 · Demand Analysis</div>
+    <h2 class="section-h reveal">需求分析</h2>
+    <p class="section-lead reveal">以件數與金額雙維度拆解品項需求，識別核心 SKU 與長尾分佈特徵。</p>
+
+    <div class="chart-panel reveal">
+      <div class="chart-header"><span class="chart-title">Fig.3 &nbsp;熱銷品項 Top 10（件數 + 金額雙軸）</span><span class="chart-fig">僅列有訂購品項</span></div>
+      <div class="chart-body"><div class="chart-h320"><canvas id="demandBar"></canvas></div></div>
+    </div>
+
+    <div class="data-table-wrap reveal">
+      <table class="data-table">
+        <thead><tr><th>排名</th><th>品項名稱</th><th>類別</th><th>單價</th><th>件數</th><th>金額</th><th>佔比</th><th>需求強度</th></tr></thead>
+        <tbody id="demand-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-panel reveal">
+      <div class="chart-header"><span class="chart-title">Fig.4 &nbsp;口味偏好雷達分析</span><span class="chart-fig">件數 vs 金額雙軸</span></div>
+      <div class="chart-body"><div class="chart-h320"><canvas id="flavorRadar"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S3: MEMBER CONTRIBUTION ── -->
+<section class="report-section" id="s3">
+  <div class="container">
+    <div class="section-num reveal-left">Section 03 · Member Contribution</div>
+    <h2 class="section-h reveal">個人貢獻分析</h2>
+    <p class="section-lead reveal">量化各成員消費貢獻度、訂購多樣性與需求集中度，識別高價值客群。</p>
+
+    <div class="chart-panel reveal">
+      <div class="chart-header"><span class="chart-title">Fig.5 &nbsp;個人消費金額（含平均值基準線）</span><span class="chart-fig">平均值 $318</span></div>
+      <div class="chart-body"><div class="chart-h280"><canvas id="memberBar"></canvas></div></div>
+    </div>
+
+    <div class="member-table-wrap reveal">
+      <table class="member-table">
+        <thead><tr><th>成員</th><th>消費金額</th><th>佔比</th><th>件數</th><th>品項數</th><th>均單價</th><th>消費視覺</th><th>層級</th></tr></thead>
+        <tbody id="member-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── S4: CATEGORY STRUCTURE ── -->
+<section class="report-section" id="s4">
+  <div class="container">
+    <div class="section-num reveal-left">Section 04 · Category Structure</div>
+    <h2 class="section-h reveal">品類結構分析</h2>
+    <p class="section-lead reveal">品類滲透率、價格帶分佈及帕累托分析。</p>
+
+    <div class="grid-2">
+      <div class="chart-panel reveal-left">
+        <div class="chart-header"><span class="chart-title">Fig.6 &nbsp;品類件數分佈</span><span class="chart-fig">片 / 條 / 海鮮</span></div>
+        <div class="chart-body"><div class="chart-h240"><canvas id="catPie"></canvas></div></div>
+      </div>
+      <div class="chart-panel reveal-right">
+        <div class="chart-header"><span class="chart-title">Fig.7 &nbsp;品類平均客單比較</span><span class="chart-fig">單位：新台幣元</span></div>
+        <div class="chart-body"><div class="chart-h240"><canvas id="catAvgBar"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="chart-panel reveal">
+      <div class="chart-header"><span class="chart-title">Fig.8 &nbsp;帕累托分析 Pareto Analysis</span><span class="chart-fig">柱：個別金額 · 折線：累積佔比</span></div>
+      <div class="chart-body"><div class="chart-h280"><canvas id="paretoChart"></canvas></div></div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight reveal"><div class="insight-icon">📊</div><div class="insight-head">80/20 法則驗證</div><div class="insight-body">前 3 名成員貢獻 $2,200，佔總金額 62.9%，高度符合帕累托法則。</div><span class="insight-tag tag-info">行為洞察</span></div>
+      <div class="insight reveal"><div class="insight-icon">🎯</div><div class="insight-head">片條形態差異極小</div><div class="insight-body">片類 $1,200 與條類 $1,100 幾近持平，組合銷售策略可行性高。</div><span class="insight-tag tag-oppo">機會點</span></div>
+      <div class="insight reveal"><div class="insight-icon">💡</div><div class="insight-head">海鮮高價值低滲透</div><div class="insight-body">海鮮滲透率 27%，若以樣品策略提升試購，具備擴份額潛力。</div><span class="insight-tag tag-oppo">機會點</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S5: RECOMMENDATIONS ── -->
+<section class="report-section" id="s5">
+  <div class="container">
+    <div class="section-num reveal-left">Section 05 · Strategic Recommendations</div>
+    <h2 class="section-h reveal">策略建議</h2>
+    <p class="section-lead reveal">基於分析結果，提出可操作的後續行動方案，依優先序排列。</p>
+
+    <ul class="rec-list">
+      <li class="rec-item reveal"><div class="rec-num">01</div><div><div class="rec-title">推行「套組優惠」降低嘗試門檻</div><div class="rec-body">7 位同仁僅消費 $100，建議設計「任選 2 片類或 2 條類」優惠套組，預估可將人均消費提升至 $450+，整體營收增幅約 41%。</div><span class="rec-priority pri-h">High Priority</span></div></li>
+      <li class="rec-item reveal"><div class="rec-num">02</div><div><div class="rec-title">海鮮品類設立試吃樣品機制</div><div class="rec-body">海鮮滲透率 27% 但客單 $400，建議提供 49 元加購嚐鮮組，目標滲透率提升至 50% 以上。</div><span class="rec-priority pri-h">High Priority</span></div></li>
+      <li class="rec-item reveal"><div class="rec-num">03</div><div><div class="rec-title">建立高貢獻用戶忠誠回饋機制</div><div class="rec-body">前 3 名貢獻者佔 62.9%，建議設計累積點數回饋或優先選貨權，鞏固核心客群黏著度。</div><span class="rec-priority pri-m">Medium Priority</span></div></li>
+      <li class="rec-item reveal"><div class="rec-num">04</div><div><div class="rec-title">優化品項結構，聚焦核心 SKU</div><div class="rec-body">42 款中 27 款零訂購，建議精簡為 20–25 款，降低備貨複雜度與認知負擔。</div><span class="rec-priority pri-m">Medium Priority</span></div></li>
+      <li class="rec-item reveal"><div class="rec-num">05</div><div><div class="rec-title">引入「早鳥截止」心理定價策略</div><div class="rec-body">結合早鳥優惠（前 3 天下單享 95 折）與截止倒數，利用損失趨避心理提升轉換率。</div><span class="rec-priority pri-l">Low Priority</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── S6: APPENDIX ── -->
+<section class="report-section" id="s6">
+  <div class="container appendix-container">
+    <div class="appendix-intro">
+      <div>
+        <div class="section-num reveal-left">Section 06 · Appendix</div>
+        <h2 class="section-h reveal">附件：原始訂購資料</h2>
+        <p class="section-lead reveal">完整收錄 Excel 三個工作表，提供逐筆核對、商品矩陣檢視與後續分析追溯。</p>
+      </div>
+      <div class="appendix-stamp reveal-right">Source Workbook<br>錦地瓜酥_訂購整理清單.xlsx</div>
+    </div>
+    <div class="appendix-stack">
+
+      <article class="appendix-card reveal">
+        <div class="appendix-card-head">
+          <div>
+            <span class="appendix-sheet-code">Sheet 01</span>
+            <h3>商品清單</h3>
+            <p>完整商品目錄、單價與 11 位同仁訂購數量矩陣（原始空白縮圖欄位已略）</p>
+          </div>
+          <div class="appendix-count">44<span> rows</span></div>
+        </div>
+        <div class="appendix-table-wrap appendix-wide">
+          <table class="appendix-table">
+            <thead><tr><th>流水號</th><th>商品名稱</th><th>商品單價</th><th>Shirly</th><th>Channing</th><th>Aerith</th><th>Jamie</th><th>Kate</th><th>Peggy</th><th>Ampere</th><th>Cindy</th><th>Steven</th><th>Abby.</th><th>Jean</th></tr></thead>
+            <tbody><tr><td class="num primary">1</td><td>蜜糖綜合片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">2</td><td>蜜糖芋頭片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">3</td><td>蜜糖地瓜片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">1</td></tr>
+<tr><td class="num primary">4</td><td>椒鹽綜合片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">2</td><td class="num">1</td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">5</td><td>椒鹽芋頭片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">6</td><td>椒鹽地瓜片</td><td class="num">100</td><td></td><td class="num">2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">7</td><td>芥末綜合片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">8</td><td>芥末芋頭酥</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">9</td><td>芥末地瓜酥</td><td class="num">100</td><td></td><td class="num">2</td><td></td><td class="num">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">10</td><td>原味綜合片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">11</td><td>原味芋頭片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">12</td><td>原味地瓜片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">13</td><td>招牌蜜糖綜合條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">14</td><td>蜜糖芋頭條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">15</td><td>蜜糖地瓜條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">16</td><td>椒鹽綜合條</td><td class="num">100</td><td class="num">1</td><td></td><td class="num">1</td><td></td><td></td><td></td><td class="num">2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">17</td><td>椒鹽芋頭條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">18</td><td>椒鹽地瓜條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td class="num">1</td><td class="num">1</td><td></td><td></td><td></td><td></td><td class="num">1</td></tr>
+<tr><td class="num primary">19</td><td>芥末綜合條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">20</td><td>芥末芋頭條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">21</td><td>芥末地瓜條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">22</td><td>原味綜合條</td><td class="num">100</td><td class="num">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">23</td><td>原味芋頭條</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">24</td><td>原味地瓜條</td><td class="num">100</td><td class="num">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">25</td><td>蜜糖腰果</td><td class="num">150</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">26</td><td>椒鹽腰果</td><td class="num">150</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">27</td><td>原味腰果</td><td class="num">150</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">28</td><td>干貝醬 - 無辣</td><td class="num">200</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">29</td><td>干貝醬 - 小辣</td><td class="num">200</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">30</td><td>干貝醬 - 大辣</td><td class="num">200</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">31</td><td>生-烏魚子4兩</td><td class="num">450</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">32</td><td>熟-烏魚子4兩</td><td class="num">450</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">33</td><td>一口吃烏魚子</td><td class="num">300</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">2</td></tr>
+<tr><td class="num primary">34</td><td>熟食-小卷干</td><td class="num">300</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">1</td><td></td></tr>
+<tr><td class="num primary">35</td><td>熟食-一口吃烏魚腱</td><td class="num">300</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">36</td><td>加購小辣櫻花蝦干貝醬</td><td class="num">49</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">37</td><td>手燒香魚片</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">38</td><td>醉魚 - 原味</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">1</td><td></td><td></td></tr>
+<tr><td class="num primary">39</td><td>醉魚 - 辣味</td><td class="num">100</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">1</td><td></td><td></td></tr>
+<tr><td class="num primary">40</td><td>黃金貝 - 原味</td><td class="num">250</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">41</td><td>黃金貝 - 辣味</td><td class="num">250</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="num primary">42</td><td>加購1小包25元 手燒黃金貝</td><td class="num">25</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="appendix-total"><td class="primary">訂購數量合計</td><td></td><td></td><td class="num">3</td><td class="num">4</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">1</td><td class="num">4</td></tr>
+<tr class="appendix-total"><td class="primary">訂購金額合計</td><td></td><td></td><td class="num">300</td><td class="num">400</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">1000</td><td class="num">100</td><td class="num">200</td><td class="num">300</td><td class="num">800</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="appendix-card reveal">
+        <div class="appendix-card-head">
+          <div>
+            <span class="appendix-sheet-code">Sheet 02</span>
+            <h3>同仁購買明細</h3>
+            <p>逐筆訂購紀錄、個人小計與全體應付款總計</p>
+          </div>
+          <div class="appendix-count">33<span> rows</span></div>
+        </div>
+        <div class="appendix-table-wrap">
+          <table class="appendix-table">
+            <thead><tr><th>同仁</th><th>商品名稱</th><th>數量</th><th>商品單價</th><th>應付款金額</th></tr></thead>
+            <tbody><tr><td class="primary">Shirly</td><td>椒鹽綜合條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">Shirly</td><td>原味綜合條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">Shirly</td><td>原味地瓜條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Shirly 應付款合計</td><td></td><td></td><td></td><td class="num">300</td></tr>
+<tr><td class="primary">Channing</td><td>椒鹽地瓜片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">Channing</td><td>芥末地瓜酥</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr class="appendix-total"><td class="primary">Channing 應付款合計</td><td></td><td></td><td></td><td class="num">400</td></tr>
+<tr><td class="primary">Aerith</td><td>椒鹽綜合條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Aerith 應付款合計</td><td></td><td></td><td></td><td class="num">100</td></tr>
+<tr><td class="primary">Jamie</td><td>芥末地瓜酥</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Jamie 應付款合計</td><td></td><td></td><td></td><td class="num">100</td></tr>
+<tr><td class="primary">Kate</td><td>椒鹽地瓜條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Kate 應付款合計</td><td></td><td></td><td></td><td class="num">100</td></tr>
+<tr><td class="primary">Peggy</td><td>椒鹽地瓜條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Peggy 應付款合計</td><td></td><td></td><td></td><td class="num">100</td></tr>
+<tr><td class="primary">Ampere</td><td>椒鹽綜合片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">Ampere</td><td>芥末綜合片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">Ampere</td><td>原味綜合片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">Ampere</td><td>椒鹽綜合條</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">Ampere</td><td>芥末綜合條</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr class="appendix-total"><td class="primary">Ampere 應付款合計</td><td></td><td></td><td></td><td class="num">1000</td></tr>
+<tr><td class="primary">Cindy</td><td>椒鹽綜合片</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Cindy 應付款合計</td><td></td><td></td><td></td><td class="num">100</td></tr>
+<tr><td class="primary">Steven</td><td>醉魚 - 原味</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">Steven</td><td>醉魚 - 辣味</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">Steven 應付款合計</td><td></td><td></td><td></td><td class="num">200</td></tr>
+<tr><td class="primary">Abby</td><td>熟食-小卷干</td><td class="num">1</td><td class="num">300</td><td class="num">300</td></tr>
+<tr class="appendix-total"><td class="primary">Abby 應付款合計</td><td></td><td></td><td></td><td class="num">300</td></tr>
+<tr><td class="primary">Jean</td><td>蜜糖地瓜片</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">Jean</td><td>椒鹽地瓜條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">Jean</td><td>一口吃烏魚子</td><td class="num">2</td><td class="num">300</td><td class="num">600</td></tr>
+<tr class="appendix-total"><td class="primary">Jean 應付款合計</td><td></td><td></td><td></td><td class="num">800</td></tr>
+<tr class="appendix-total"><td class="primary">全部同仁應付款總計</td><td></td><td></td><td></td><td class="num">3500</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="appendix-card reveal">
+        <div class="appendix-card-head">
+          <div>
+            <span class="appendix-sheet-code">Sheet 03</span>
+            <h3>商品彙總</h3>
+            <p>實際有訂購品項的數量、單價與金額彙總</p>
+          </div>
+          <div class="appendix-count">16<span> rows</span></div>
+        </div>
+        <div class="appendix-table-wrap">
+          <table class="appendix-table">
+            <thead><tr><th>商品名稱</th><th>訂購總數量</th><th>商品單價</th><th>商品金額合計</th></tr></thead>
+            <tbody><tr><td class="primary">蜜糖地瓜片</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">椒鹽綜合片</td><td class="num">3</td><td class="num">100</td><td class="num">300</td></tr>
+<tr><td class="primary">椒鹽地瓜片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">芥末綜合片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">芥末地瓜酥</td><td class="num">3</td><td class="num">100</td><td class="num">300</td></tr>
+<tr><td class="primary">原味綜合片</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">椒鹽綜合條</td><td class="num">4</td><td class="num">100</td><td class="num">400</td></tr>
+<tr><td class="primary">椒鹽地瓜條</td><td class="num">3</td><td class="num">100</td><td class="num">300</td></tr>
+<tr><td class="primary">芥末綜合條</td><td class="num">2</td><td class="num">100</td><td class="num">200</td></tr>
+<tr><td class="primary">原味綜合條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">原味地瓜條</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">一口吃烏魚子</td><td class="num">2</td><td class="num">300</td><td class="num">600</td></tr>
+<tr><td class="primary">熟食-小卷干</td><td class="num">1</td><td class="num">300</td><td class="num">300</td></tr>
+<tr><td class="primary">醉魚 - 原味</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr><td class="primary">醉魚 - 辣味</td><td class="num">1</td><td class="num">100</td><td class="num">100</td></tr>
+<tr class="appendix-total"><td class="primary">全部商品金額總計</td><td></td><td></td><td class="num">3500</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<footer class="report-footer">
+  <div class="report-footer-inner">
+    <div>錦地瓜酥 · 內部團購商業分析報告 · Rev. 1.0 · 2025</div>
+    <div>數據基於本波訂單實際紀錄 · 共 6 節 · 8 張圖表 · 3 份附件</div>
+  </div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── CURSOR ── */
+const dot=document.querySelector('.c-dot'),ring=document.querySelector('.c-ring');
+let mx=0,my=0,rx=0,ry=0;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.to(dot,{x:mx,y:my,duration:.08});});
+(function L(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;gsap.set(ring,{x:rx,y:ry});requestAnimationFrame(L);})();
+document.querySelectorAll('a,.kpi,.insight,.rec-item,.h-card,.appendix-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>gsap.to(ring,{scale:2.2,opacity:.35,duration:.3}));
+  el.addEventListener('mouseleave',()=>gsap.to(ring,{scale:1,opacity:1,duration:.3}));
+});
+
+/* ── PROGRESS BAR ── */
+gsap.to('#progress-bar',{
+  width:'100%', ease:'none',
+  scrollTrigger:{ trigger:'body', start:'top top', end:'bottom bottom', scrub:.1 }
+});
+
+/* ── LOADER ── */
+let pct=0;
+const lfill=document.getElementById('ld-fill');
+const lt=setInterval(()=>{pct=Math.min(pct+Math.random()*18,98);lfill.style.width=pct+'%';if(pct>=98)clearInterval(lt);},100);
+
+const ldTl=gsap.timeline({onComplete:launchSite});
+ldTl
+  .to('#ld-word',{autoAlpha:1,y:0,duration:.7,ease:'power3.out'},.3)
+  .to('#ld-sub', {autoAlpha:1,y:0,duration:.5,ease:'power2.out'},'-=.3')
+  .to(lfill,{width:'100%',duration:.5,ease:'power2.inOut'},.9)
+  .to({},{ duration:.6 })
+  .to(['#ld-word','#ld-sub'],{autoAlpha:0,y:-20,duration:.4,stagger:.06})
+  .to('#loader',{autoAlpha:0,duration:.5,ease:'power2.inOut',
+    onComplete:()=>{document.getElementById('loader').style.display='none';}});
+
+/* ── SITE LAUNCH ── */
+function launchSite(){
+  // NAV slides in
+  gsap.to('#main-nav',{y:0,duration:.6,ease:'power3.out',delay:.1});
+
+  // Section indicator
+  gsap.to('#si',{autoAlpha:1,duration:.6,delay:.4});
+
+  // Hero sequence
+  const heroTl=gsap.timeline({defaults:{ease:'power3.out'},delay:.15});
+  heroTl
+    .to('#cover-eyebrow',{autoAlpha:1,x:0,duration:.8})
+    .to('#cw1',{y:0,duration:1,ease:'power4.out'},'-=.5')
+    .to('#cw2',{y:0,duration:1,ease:'power4.out'},'-=.7')
+    .to('#cw3',{y:0,duration:.9,ease:'power3.out'},'-=.6')
+    .to('#cover-sub',{autoAlpha:1,y:0,duration:.7},'-=.5')
+    .to('#hero-strip',{autoAlpha:1,y:0,duration:.7},'-=.4')
+    .to('#cover-scroll',{autoAlpha:1,duration:.5},'-=.2');
+
+  // Hero KPI counters
+  gsap.to({},{duration:2,ease:'power2.out',delay:.9,
+    onUpdate(){
+      const p=this.progress();
+      document.getElementById('hv1').textContent='$'+Math.round(p*3500).toLocaleString();
+      document.getElementById('hv2').textContent=Math.round(p*11);
+      document.getElementById('hv3').textContent=Math.round(p*15);
+      document.getElementById('hv4').textContent=Math.round(p*28);
+    }
+  });
+
+  // Video parallax on mouse
+  document.addEventListener('mousemove',e=>{
+    const xd=(e.clientX/window.innerWidth-.5)*18,yd=(e.clientY/window.innerHeight-.5)*10;
+    gsap.to('#hero-video',{x:xd,y:yd,duration:2.2,ease:'power1.out'});
+    gsap.to('#cover-grid',{x:xd*.3,y:yd*.3,duration:2.8,ease:'power1.out'});
+  });
+
+  // Hero video scrub parallax
+  gsap.to('#hero-video',{
+    yPercent:18, ease:'none',
+    scrollTrigger:{trigger:'#cover',start:'top top',end:'bottom top',scrub:true}
+  });
+  // Overlay darkens slightly on scroll
+  gsap.to('#cover-overlay',{
+    opacity:.95, ease:'none',
+    scrollTrigger:{trigger:'#cover',start:'center top',end:'bottom top',scrub:true}
+  });
+
+  setupScrollAnimations();
+  setupSectionIndicator();
+  buildTables();
+  buildCharts();
+}
+
+/* ── SCROLL ANIMATIONS ── */
+function setupScrollAnimations(){
+  // Generic reveal classes
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    gsap.to(el,{
+      autoAlpha:1, y:0, duration:.75, ease:'power3.out',
+      scrollTrigger:{trigger:el, start:'top 85%', once:true},
+      delay:(i%3)*.08
+    });
+  });
+  document.querySelectorAll('.reveal-left').forEach(el=>{
+    gsap.to(el,{autoAlpha:1,x:0,duration:.8,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+  });
+  document.querySelectorAll('.reveal-right').forEach(el=>{
+    gsap.to(el,{autoAlpha:1,x:0,duration:.8,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+  });
+  document.querySelectorAll('.reveal-scale').forEach(el=>{
+    gsap.to(el,{autoAlpha:1,scale:1,duration:.7,ease:'back.out(1.4)',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+  });
+
+  // KPI counters on scroll
+  ScrollTrigger.create({trigger:'#s1',start:'top 70%',once:true,onEnter:()=>{
+    const animate=(id,target,prefix='',suffix='',float=false)=>{
+      gsap.to({},{duration:1.4,ease:'power2.out',delay:.3,
+        onUpdate(){
+          const p=this.progress();
+          const v=float?(p*target).toFixed(1):Math.round(p*target);
+          document.getElementById(id).textContent=prefix+Number(v).toLocaleString()+suffix;
+        }});
+    };
+    animate('kv1',3500,'$');
+    animate('kv2',318,'$');
+    animate('kv3',35.7,'','%',true);
+    animate('kv4',35.7,'','%',true);
+  }});
+
+  // Horizontal scroll track
+  const track=document.getElementById('h-scroll-track');
+  const maxScroll=track.scrollWidth - track.parentElement.offsetWidth;
+  gsap.to(track,{
+    x:-maxScroll, ease:'none',
+    scrollTrigger:{
+      trigger:'#h-scroll-outer', pin:true, scrub:.8,
+      start:'top top', end:'+='+maxScroll
+    }
+  });
+
+  // Inline bar animation
+  ScrollTrigger.create({trigger:'#demand-tbody',start:'top 80%',once:true,onEnter:()=>{
+    document.querySelectorAll('.inline-bar').forEach(b=>{b.style.width=b.dataset.width;});
+  }});
+  ScrollTrigger.create({trigger:'#member-tbody',start:'top 80%',once:true,onEnter:()=>{
+    document.querySelectorAll('.share-fill').forEach(b=>{b.style.width=b.dataset.width;});
+  }});
+}
+
+/* ── SECTION INDICATOR ── */
+function setupSectionIndicator(){
+  const sections=['cover','s1','s2','s3','s4','s5','s6'];
+  const dots=document.querySelectorAll('.si-dot');
+  dots.forEach((dot,i)=>{
+    dot.addEventListener('click',()=>{
+      document.getElementById(sections[i]).scrollIntoView({behavior:'smooth'});
+    });
+  });
+  sections.forEach((id,i)=>{
+    ScrollTrigger.create({
+      trigger:'#'+id, start:'top center', end:'bottom center',
+      onEnter:()=>updateDot(i), onEnterBack:()=>updateDot(i)
+    });
+  });
+  function updateDot(i){
+    dots.forEach((d,j)=>d.classList.toggle('active',j===i));
+  }
+}
+
+/* ── CHART DATA ── */
+const ACCENT='#1a3a6e',RED='#c5402a',GREEN='#1a6a48',GOLD='#b08020',STEEL='#5a7fa0',SLATE='#8896a8';
+Chart.defaults.font.family="'Source Serif 4',Georgia,serif";
+Chart.defaults.color='#4a5568';
+
+const demandData=[
+  {name:'椒鹽綜合條',cat:'條',price:100,qty:4,amt:400},
+  {name:'芥末地瓜酥',cat:'片',price:100,qty:3,amt:300},
+  {name:'椒鹽綜合片',cat:'片',price:100,qty:3,amt:300},
+  {name:'椒鹽地瓜條',cat:'條',price:100,qty:3,amt:300},
+  {name:'椒鹽地瓜片',cat:'片',price:100,qty:2,amt:200},
+  {name:'芥末綜合片',cat:'片',price:100,qty:2,amt:200},
+  {name:'原味綜合片',cat:'片',price:100,qty:2,amt:200},
+  {name:'芥末綜合條',cat:'條',price:100,qty:2,amt:200},
+  {name:'一口吃烏魚子',cat:'海鮮',price:300,qty:2,amt:600},
+  {name:'蜜糖地瓜片',cat:'片',price:100,qty:1,amt:100},
+  {name:'原味綜合條',cat:'條',price:100,qty:1,amt:100},
+  {name:'原味地瓜條',cat:'條',price:100,qty:1,amt:100},
+  {name:'熟食-小卷干',cat:'海鮮',price:300,qty:1,amt:300},
+  {name:'醉魚-原味',cat:'海鮮',price:100,qty:1,amt:100},
+  {name:'醉魚-辣味',cat:'海鮮',price:100,qty:1,amt:100},
+];
+const total=3500;
+const memberData=[
+  {name:'Ampere',amt:1000,qty:10,items:5},{name:'Jean',amt:800,qty:4,items:3},
+  {name:'Channing',amt:400,qty:4,items:2},{name:'Shirly',amt:300,qty:3,items:3},
+  {name:'Abby',amt:300,qty:1,items:1},{name:'Steven',amt:200,qty:2,items:2},
+  {name:'Aerith',amt:100,qty:1,items:1},{name:'Jamie',amt:100,qty:1,items:1},
+  {name:'Kate',amt:100,qty:1,items:1},{name:'Peggy',amt:100,qty:1,items:1},
+  {name:'Cindy',amt:100,qty:1,items:1},
+];
+
+/* ── TABLES ── */
+function buildTables(){
+  const dtb=document.getElementById('demand-tbody');
+  demandData.forEach((d,i)=>{
+    const pct=(d.amt/total*100).toFixed(1);
+    const w=Math.round(d.qty/4*100);
+    dtb.innerHTML+=`<tr><td class="rank">#${String(i+1).padStart(2,'0')}</td><td>${d.name}</td><td>${d.cat}</td><td class="num">$${d.price}</td><td class="num">${d.qty}</td><td class="num">$${d.amt}</td><td class="num">${pct}%</td><td style="padding:.65rem 1rem;min-width:120px"><div class="inline-bar-wrap"><div class="inline-bar" data-width="${w}%"></div></div></td></tr>`;
+  });
+  const mtb=document.getElementById('member-tbody');
+  memberData.forEach((m,i)=>{
+    const share=(m.amt/total*100).toFixed(1);
+    const avgP=Math.round(m.amt/m.qty);
+    const isTop=i<3;
+    const tier=m.amt>=800?`<span class="mtag mtag-1">HVC</span>`:m.amt>=300?`<span class="mtag mtag-2">Core</span>`:'—';
+    const fw=Math.round(m.amt/1000*100);
+    mtb.innerHTML+=`<tr class="${isTop?'top-buyer':''}"><td>${isTop?'<strong>'+m.name+'</strong>':m.name}</td><td class="num">$${m.amt.toLocaleString()}</td><td class="num">${share}%</td><td class="num">${m.qty}</td><td class="num">${m.items}</td><td class="num">$${avgP}</td><td><span class="share-bar"><span class="share-fill" data-width="${fw}%"></span></span></td><td>${tier}</td></tr>`;
+  });
+}
+
+/* ── CHARTS ── */
+function buildCharts(){
+  // Fig 1
+  new Chart(document.getElementById('overviewBar'),{type:'bar',data:{labels:['片類','條類','海鮮類','腰果類'],datasets:[{label:'金額',data:[1200,1100,1200,0],backgroundColor:[ACCENT,RED,GREEN,SLATE],borderRadius:2,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{callback:v=>'$'+v}}}}});
+
+  // Fig 2
+  new Chart(document.getElementById('overviewDonut'),{type:'doughnut',data:{labels:['片類 34.3%','條類 31.4%','海鮮類 34.3%'],datasets:[{data:[1200,1100,1200],backgroundColor:[ACCENT,RED,GREEN],borderWidth:3,borderColor:'#f8f9fb',hoverOffset:10}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:11},padding:12}}}}});
+
+  // Fig 3
+  new Chart(document.getElementById('demandBar'),{type:'bar',data:{labels:demandData.slice(0,10).map(d=>d.name),datasets:[{label:'金額($)',data:demandData.slice(0,10).map(d=>d.amt),backgroundColor:ACCENT,borderRadius:2,yAxisID:'yA',order:2},{label:'件數',data:demandData.slice(0,10).map(d=>d.qty),type:'line',borderColor:RED,backgroundColor:'rgba(197,64,42,.12)',borderWidth:2.5,pointRadius:4,pointBackgroundColor:RED,tension:.35,yAxisID:'yQ',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12,padding:14}}},scales:{x:{grid:{display:false},ticks:{maxRotation:25,font:{size:11}}},yA:{position:'left',grid:{color:'rgba(0,0,0,.06)'},ticks:{callback:v=>'$'+v}},yQ:{position:'right',grid:{display:false},ticks:{stepSize:1}}}}});
+
+  // Fig 4
+  new Chart(document.getElementById('flavorRadar'),{type:'radar',data:{labels:['椒鹽','芥末','原味','蜜糖','片類','條類','海鮮'],datasets:[{label:'件數',data:[10,7,4,1,13,11,5],backgroundColor:'rgba(26,58,110,.12)',borderColor:ACCENT,borderWidth:2,pointBackgroundColor:ACCENT,pointRadius:4},{label:'金額($百)',data:[10,7,4,1,12,11,12],backgroundColor:'rgba(197,64,42,.1)',borderColor:RED,borderWidth:2,pointBackgroundColor:RED,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{ticks:{display:false,backdropColor:'transparent'},grid:{color:'rgba(0,0,0,.08)'},pointLabels:{font:{size:12}}}},plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12,padding:14}}}}});
+
+  // Fig 5
+  new Chart(document.getElementById('memberBar'),{type:'bar',data:{labels:memberData.map(m=>m.name),datasets:[{label:'消費金額($)',data:memberData.map(m=>m.amt),backgroundColor:memberData.map(m=>m.amt>=800?ACCENT:m.amt>=300?STEEL:SLATE),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},annotation:{annotations:{mean:{type:'line',yMin:318,yMax:318,borderColor:RED,borderWidth:1.5,borderDash:[5,4]}}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{callback:v=>'$'+v}}}}});
+
+  // Fig 6
+  new Chart(document.getElementById('catPie'),{type:'pie',data:{labels:['片類(13件)','條類(11件)','海鮮類(4件)'],datasets:[{data:[13,11,4],backgroundColor:[ACCENT,RED,GREEN],borderWidth:3,borderColor:'#f8f9fb',hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:12}}}}});
+
+  // Fig 7
+  new Chart(document.getElementById('catAvgBar'),{type:'bar',data:{labels:['片類','條類','海鮮類'],datasets:[{label:'品類平均客單($)',data:[200,183,400],backgroundColor:[ACCENT,RED,GREEN],borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{callback:v=>'$'+v}}}}});
+
+  // Fig 8 Pareto
+  const pas=memberData.map(m=>m.amt);
+  const cum=pas.reduce((a,v,i)=>{a.push(+((i?a[i-1]:0)+v/total*100).toFixed(1));return a;},[]);
+  new Chart(document.getElementById('paretoChart'),{type:'bar',data:{labels:memberData.map(m=>m.name),datasets:[{label:'個別金額($)',data:pas,backgroundColor:ACCENT,borderRadius:2,yAxisID:'yA',order:2},{label:'累積佔比(%)',data:cum,type:'line',borderColor:RED,backgroundColor:'transparent',borderWidth:2.5,pointRadius:4,pointBackgroundColor:RED,tension:.35,yAxisID:'yC',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12,padding:14}}},scales:{x:{grid:{display:false}},yA:{position:'left',grid:{color:'rgba(0,0,0,.06)'},ticks:{callback:v=>'$'+v}},yC:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}}}}});
+}
+</script>
+</body>
+</html>
